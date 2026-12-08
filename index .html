@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>শুভ বিবাহ</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --gold:#c9a24b; --gold-d:#8a6a1f; --rose:#b3365a; --paper:#fdf6e7; --paper2:#f6e8c8; --ink:#4a2c2a;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;font-family:'Hind Siliguri',sans-serif;color:var(--ink);
+    background:radial-gradient(circle at 50% 30%,#5a1530 0%,#2b0a17 70%);}
+  .stage{height:100%;display:flex;align-items:center;justify-content:center;padding:0}
+  .book{position:relative;width:100vw;height:100vh;height:100dvh;perspective:1800px;touch-action:pan-y;user-select:none}
+  .nav{display:none!important}
+  #desktopBlock{display:none;position:fixed;inset:0;z-index:100;align-items:center;justify-content:center;flex-direction:column;
+    text-align:center;padding:30px;color:#f3dca0;font-family:'Noto Serif Bengali',serif;background:radial-gradient(circle at 50% 30%,#5a1530 0%,#2b0a17 70%)}
+  #desktopBlock .ic{font-size:4rem}
+  #desktopBlock h2{font-size:1.8rem;margin:10px 0}
+  #desktopBlock p{font-size:1.1rem;line-height:1.9;max-width:480px;margin:0}
+  #desktopBlock{display:none!important}
+  /* বড় স্ক্রিনে (শুধু প্রিভিউর জন্য) ফোনের মতো ফ্রেমে দেখাবে */
+  @media (min-width:600px){
+    .book{width:410px;height:min(92vh,780px);border-radius:18px;overflow:visible}
+    .page{border-radius:6px 18px 18px 6px}
+    #swipeHint{bottom:calc(50% - min(46vh,390px) + 50px)}
+  }
+  .page{position:absolute;inset:0;border-radius:0;padding-top:max(34px,env(safe-area-inset-top))!important;
+    background:linear-gradient(100deg,#e9d6a6 0,var(--paper) 7%,var(--paper) 100%);
+    box-shadow:0 20px 50px rgba(0,0,0,.55),inset 0 0 0 2px rgba(201,162,75,.55);
+    transform-origin:left center;backface-visibility:hidden;
+    transition:transform .9s cubic-bezier(.55,.05,.25,1),opacity .35s .55s;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:34px 28px 40px 34px;overflow:hidden}
+  .page::before{content:"";position:absolute;inset:12px 12px 12px 18px;border:1.5px solid var(--gold);border-radius:4px 10px 10px 4px;pointer-events:none}
+  .page::after{content:"";position:absolute;inset:17px 17px 17px 23px;border:1px dashed rgba(201,162,75,.6);border-radius:3px 8px 8px 3px;pointer-events:none}
+  .page.turned{transform:rotateY(-105deg);opacity:0;pointer-events:none}
+  .page:not(.turned){transition:transform .9s cubic-bezier(.55,.05,.25,1),opacity .1s}
+  h1,h2,h3{font-family:'Noto Serif Bengali',serif;margin:0}
+  .title{font-size:2rem;color:var(--rose);line-height:1.35;font-weight:700}
+  .sub{font-size:1.05rem;color:var(--gold-d);margin:6px 0 0}
+  .pno{position:absolute;bottom:22px;left:0;right:0;font-size:.8rem;color:var(--gold-d);opacity:.8;z-index:2}
+  .orn{color:var(--gold);letter-spacing:.4em;font-size:1.1rem;margin:10px 0}
+  .text{font-family:'Noto Serif Bengali',serif;font-size:1.12rem;line-height:2}
+  .name{font-family:'Noto Serif Bengali',serif;font-size:1.5rem;color:var(--rose);font-weight:700;line-height:1.5}
+  .small{font-size:.9rem;color:var(--gold-d)}
+  .date{display:inline-block;margin-top:14px;padding:10px 22px;border:2px solid var(--gold);border-radius:40px;
+    font-family:'Noto Serif Bengali',serif;font-size:1.25rem;color:var(--rose);background:rgba(201,162,75,.12)}
+  .avatar{width:112px;height:112px;border-radius:50%;border:3px solid var(--gold);background:#fbe9c9;overflow:hidden;
+    box-shadow:0 6px 16px rgba(0,0,0,.25);display:block}
+  .avatar img,.avatar svg{width:100%;height:100%;object-fit:cover;display:block}
+  .couple{display:flex;gap:18px;justify-content:center;align-items:flex-start}
+  .person{display:flex;flex-direction:column;align-items:center;gap:6px;max-width:140px}
+  .person b{font-family:'Noto Serif Bengali',serif;font-size:.95rem;color:var(--rose);line-height:1.4}
+  .person span{font-size:.8rem;color:var(--gold-d)}
+  /* lotus */
+  #lotus{width:200px;height:170px;cursor:pointer;margin:6px 0;filter:drop-shadow(0 6px 10px rgba(179,54,90,.35));animation:float 3.2s ease-in-out infinite}
+  #lotus .p{transform-origin:100px 150px;transition:transform .9s cubic-bezier(.3,1.4,.5,1)}
+  #lotus.open .p1{transform:rotate(-62deg)} #lotus.open .p2{transform:rotate(-32deg)}
+  #lotus.open .p4{transform:rotate(32deg)}  #lotus.open .p5{transform:rotate(62deg)}
+  #lotus.open{animation:none}
+  @keyframes float{50%{transform:translateY(-8px)}}
+  .reveal{max-height:0;opacity:0;overflow:hidden;transition:max-height .9s ease,opacity .9s ease .2s}
+  .reveal.show{max-height:230px;opacity:1}
+  .hint{font-size:.9rem;color:var(--rose);animation:pulse 1.6s infinite}
+  @keyframes pulse{50%{opacity:.35}}
+  .list{list-style:none;padding:0;margin:14px 0 0;text-align:left;font-size:1.05rem;line-height:2.1}
+  .list li{border-bottom:1px dotted var(--gold);padding:2px 4px}
+  .list b{color:var(--rose)}
+  .heart{color:var(--rose);font-size:1.6rem}
+  /* controls */
+  .nav{position:fixed;bottom:10px;left:0;right:0;display:flex;justify-content:center;gap:10px;align-items:center;color:#f3dca0;font-size:.9rem;z-index:10}
+  .nav button,#mute{background:rgba(255,255,255,.12);border:1px solid rgba(243,220,160,.5);color:#f3dca0;border-radius:30px;padding:6px 16px;font:inherit;cursor:pointer}
+  #mute{position:fixed;top:12px;right:12px;z-index:10;padding:6px 12px}
+  #musicHint{position:fixed;top:14px;left:14px;color:#f3dca0;font-size:.8rem;z-index:10;opacity:.85}
+  #swipeHint{position:fixed;left:50%;bottom:52px;transform:translateX(-50%);z-index:12;display:flex;align-items:center;gap:10px;
+    background:rgba(43,10,23,.85);color:#f3dca0;border:1px solid var(--gold);border-radius:40px;padding:9px 20px;
+    font-size:.95rem;white-space:nowrap;pointer-events:none;transition:opacity .6s}
+  #swipeHint.hide{opacity:0}
+  #swipeHint .hand{display:inline-block;font-size:1.5rem;animation:swipe 1.8s ease-in-out infinite}
+  #swipeHint .ar{animation:pulse 1.2s infinite;font-size:1.2rem}
+  @keyframes swipe{0%,100%{transform:translateX(14px)}50%{transform:translateX(-14px)}}
+  .petal{position:fixed;top:-30px;color:#f7b6c8;opacity:.7;pointer-events:none;animation:fall linear forwards;z-index:1}
+  @keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+</style>
+</head>
+<body>
+<div id="desktopBlock"><div class="ic">📱</div><h2>মোবাইল ফোনে দেখুন</h2>
+  <p>এই নিমন্ত্রণপত্রটি শুধুমাত্র মোবাইল ফোনের জন্য তৈরি। অনুগ্রহ করে আপনার মোবাইলে লিংকটি খুলুন।</p></div>
+<div id="musicHint">🎵 স্পর্শ করলে গান বাজবে</div>
+<button id="mute" aria-label="গান বন্ধ/চালু">🔊</button>
+
+<div class="stage"><div class="book" id="book"></div></div>
+<div id="swipeHint"><span class="ar">‹</span><span class="hand">👆</span><span>ডানে সোয়াইপ করুন</span><span class="ar">›</span></div>
+<div class="nav"><button id="prev">‹ আগে</button><span id="counter"></span><button id="next">পরে ›</button></div>
+
+<script>
+/* ============ এখানে তথ্য বদলাতে পারবেন ============ */
+const CONFIG = {
+  groom: "মোঃ আইয়ুবী হাবীব মিজান",
+  bride: "ফারহানা ইসলাম শিমু",
+  dateText: "১১ ডিসেম্বর ২০২৬",
+  dayText: "শুক্রবার",
+  years: "১৭",                 // কত বছর (১৭তম বর্ষ)
+  time: "দুপুর ২:০০ টা",        // সময় বদলান
+  venue: "১৩৬ নং বাঘবের সরকারি প্রাথমিক বিদ্যালয়, বাঘবের, মনোহরদী, নরসিংদী।", // স্থান বদলান
+  groomPhoto: "",              // নিজের ছবি দিতে চাইলে ছবির লিংক/ফাইলের নাম দিন (খালি থাকলে অ্যাভাটার দেখাবে)
+  bridePhoto: ""
+};
+
+/* ============ অ্যাভাটার (SVG) ============ */
+const groomSVG = `<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#cfe8f0"/>
+<path d="M12 100c2-24 18-32 38-32s36 8 38 32z" fill="#f4efe2"/><path d="M50 68v32" stroke="#d8cfb8" stroke-width="2"/>
+<circle cx="44" cy="80" r="1.8" fill="#c9a24b"/><circle cx="44" cy="90" r="1.8" fill="#c9a24b"/>
+<rect x="43" y="58" width="14" height="14" rx="5" fill="#e0ac84"/>
+<ellipse cx="50" cy="44" rx="17" ry="20" fill="#eab994"/>
+<path d="M32 38c0-14 8-20 18-20s18 6 18 20c-4-6-10-9-18-9s-14 3-18 9z" fill="#1f1a18"/>
+<path d="M30 32c2-12 10-19 20-19s18 7 20 19z" fill="#f7f3e8" stroke="#c9a24b" stroke-width="1.5"/>
+<path d="M32 28h36" stroke="#c9a24b" stroke-width="1.2"/>
+<path d="M40 56c4 5 16 5 20 0-2 8-6 11-10 11s-8-3-10-11z" fill="#2a2220"/>
+<circle cx="43" cy="44" r="1.8" fill="#2a1a14"/><circle cx="57" cy="44" r="1.8" fill="#2a1a14"/>
+<path d="M45 52q5 3 10 0" stroke="#7a3b2a" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg>`;
+const brideSVG = `<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#f9d7e1"/>
+<path d="M10 100c2-26 18-34 40-34s38 8 40 34z" fill="#b3365a"/>
+<path d="M26 40c0-22 10-30 24-30s24 8 24 30c0 24 8 40 8 60H18c0-20 8-36 8-60z" fill="#8f2347"/>
+<rect x="43" y="58" width="14" height="14" rx="5" fill="#e6b08a"/>
+<ellipse cx="50" cy="44" rx="16" ry="19" fill="#f0c5a1"/>
+<path d="M33 40c2-14 8-20 17-20s15 6 17 20c-5-5-10-10-17-10s-12 5-17 10z" fill="#2a1612"/>
+<path d="M30 36c3-15 11-24 20-24s17 9 20 24" fill="none" stroke="#c9a24b" stroke-width="2"/>
+<circle cx="50" cy="26" r="2.2" fill="#c9a24b"/>
+<circle cx="43" cy="45" r="1.8" fill="#2a1a14"/><circle cx="57" cy="45" r="1.8" fill="#2a1a14"/>
+<path d="M45 53q5 3.5 10 0" stroke="#b3365a" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+<circle cx="38" cy="50" r="3" fill="#f4a3b5" opacity=".5"/><circle cx="62" cy="50" r="3" fill="#f4a3b5" opacity=".5"/>
+<circle cx="33" cy="52" r="2" fill="#c9a24b"/><circle cx="67" cy="52" r="2" fill="#c9a24b"/></svg>`;
+const av = (photo, svg) => `<div class="avatar">${photo ? `<img src="${photo}" alt="">` : svg}</div>`;
+
+/* ============ পদ্মফুল (SVG) ============ */
+const lotusSVG = `<svg id="lotus" viewBox="0 0 200 170" aria-label="পদ্মফুল">
+  <path d="M10 160q90 -22 180 0" stroke="#4a8a5a" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <ellipse cx="45" cy="158" rx="30" ry="8" fill="#5ea36f"/><ellipse cx="158" cy="158" rx="32" ry="8" fill="#5ea36f"/>
+  <g>
+   <path class="p p1" d="M100 150C58 130 46 85 62 52 90 78 104 112 100 150z" fill="#f48fb1"/>
+   <path class="p p5" d="M100 150C142 130 154 85 138 52 110 78 96 112 100 150z" fill="#f48fb1"/>
+   <path class="p p2" d="M100 150C72 128 70 82 86 36 108 74 112 118 100 150z" fill="#f06292"/>
+   <path class="p p4" d="M100 150C128 128 130 82 114 36 92 74 88 118 100 150z" fill="#f06292"/>
+   <path class="p p3" d="M100 150C80 120 84 70 100 22 116 70 120 120 100 150z" fill="#ec407a"/>
+  </g>
+  <circle cx="100" cy="128" r="6" fill="#ffd54f"/>
+</svg>`;
+
+/* ============ ১০টি পাতা ============ */
+const pages = [
+  // ১
+  `<div class="small">﷽</div>
+   <h1 class="title">শুভ বিবাহ</h1>
+   <p class="sub">সম্মানিত অতিথির জন্য নিমন্ত্রণ</p>
+   ${lotusSVG}
+   <p class="hint" id="lotusHint">🪷 পদ্মফুলে ট্যাপ করুন</p>
+   <div class="reveal" id="reveal"><div class="couple">
+     <div class="person">${av(CONFIG.groomPhoto, groomSVG)}<b>${CONFIG.groom}</b><span>বর</span></div>
+     <div class="person">${av(CONFIG.bridePhoto, brideSVG)}<b>${CONFIG.bride}</b><span>কনে</span></div>
+   </div></div>`,
+  // ২
+  `<div class="orn">❁ ❁ ❁</div>
+   <div class="small">শুভ বিবাহ</div>
+   <div class="couple" style="margin:14px 0 8px">
+     ${av(CONFIG.groomPhoto, groomSVG)}${av(CONFIG.bridePhoto, brideSVG)}
+   </div>
+   <div class="name">${CONFIG.groom}</div>
+   <div class="heart">♥</div>
+   <div class="name">${CONFIG.bride}</div>
+   <div class="date">${CONFIG.dayText}, ${CONFIG.dateText}</div>`,
+  // ৩
+  `<div class="orn">❁ নিমন্ত্রণপত্র ❁</div>
+   <p class="text">মহান আল্লাহর অশেষ রহমতে<br>আমাদের একসাথে পথ চলা আগামি<br><b style="color:var(--rose)">১১-ই ডিসেম্বর </b> থেকে শুরু হচ্ছে।<br><br>
+   আপনার উপস্থিতি এবং দোয়া<br>একান্তভাবে কাম্য।</p>
+   <div class="orn">✦</div>
+   <div class="name" style="font-size:1.25rem">${CONFIG.groom}</div>
+   <div class="heart" style="font-size:1.2rem">&amp;</div>
+   <div class="name" style="font-size:1.25rem">${CONFIG.bride}</div>
+   <div class="small" style="margin-top:10px">${CONFIG.dateText}</div>`,
+  // ৫
+  `<div class="orn">☪</div><h2 class="title" style="font-size:1.6rem">দোয়া</h2>
+   <p class="text" style="margin-top:14px">হে আল্লাহ! আমাদের দাম্পত্য জীবনে<br>বরকত, শান্তি ও ভালোবাসা দান করুন।<br>আমাদের সন্তান-সন্ততিদের<br>নেক হায়াত ও হেদায়াত দান করুন। আমিন।</p>`,
+  // ৬
+  `<div class="orn">❁</div><h2 class="title" style="font-size:1.6rem">অনুষ্ঠানসূচি</h2>
+   <ul class="list">
+     <li><b>তারিখ:</b> ${CONFIG.dateText}</li>
+     <li><b>বার:</b> ${CONFIG.dayText}</li>
+     <li><b>সময়:</b> ${CONFIG.time}</li>
+     <li><b>আয়োজন:</b> দোয়া ও মিলাদ, প্রীতিভোজ</li>
+   </ul>`,
+  // ৭
+  `<div class="orn">📍</div><h2 class="title" style="font-size:1.6rem">অনুষ্ঠানের স্থান</h2>
+   <p class="text" style="margin-top:14px">${CONFIG.venue}</p>
+   <p class="small" style="margin-top:14px">আপনার আগমন আমাদের অনুষ্ঠানকে<br>পূর্ণতা দেবে।</p>`,
+  // ৮
+  `<div class="couple" style="margin-bottom:14px">
+     ${av(CONFIG.groomPhoto, groomSVG)}${av(CONFIG.bridePhoto, brideSVG)}
+   </div>
+   <p class="text">ভালোবাসা মানে একসাথে<br>বুড়ো হওয়ার প্রতিশ্রুতি।</p><div class="heart">♥ ♥ ♥</div>`,
+  // ৯
+  `<div class="orn">❁</div><h2 class="title" style="font-size:1.6rem">কৃতজ্ঞতা</h2>
+   <p class="text" style="margin-top:14px">আমাদের পরিবার, আত্মীয়-স্বজন,<br>বন্ধু ও শুভানুধ্যায়ীদের প্রতি<br>আন্তরিক কৃতজ্ঞতা, যাদের দোয়া ও ভালোবাসায়<br>আমাদের পথ চলা শুরু হয়েছে।</p>`,
+  // ১০
+  `<div class="orn">❁ ❁ ❁</div><h1 class="title">ধন্যবাদ</h1>
+   <p class="text" style="margin-top:12px">আপনার আগমনের অপেক্ষায়<br>থাকলাম।</p>
+   <div class="name" style="margin-top:14px;font-size:1.2rem">${CONFIG.groom}<br><span class="heart" style="font-size:1rem">♥</span><br>${CONFIG.bride}</div>
+   <p class="small" style="margin-top:12px">আল্লাহ হাফেজ</p>`
+];
+
+/* ============ বইয়ের লজিক ============ */
+const bn = n => String(n).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]);
+const book = document.getElementById('book');
+let cur = 0;
+pages.forEach((html, i) => {
+  const p = document.createElement('section');
+  p.className = 'page';
+  p.style.zIndex = pages.length - i;
+  p.innerHTML = html + `<div class="pno">— ${bn(i + 1)} / ${bn(pages.length)} —</div>`;
+  book.appendChild(p);
+});
+const els = [...book.children];
+function go(n){
+  cur = Math.max(0, Math.min(pages.length - 1, n));
+  els.forEach((e, i) => e.classList.toggle('turned', i < cur));
+  document.getElementById('counter').textContent = bn(cur + 1) + ' / ' + bn(pages.length);
+  if (cur > 0) document.getElementById('swipeHint').classList.add('hide');
+  startMusic();
+}
+document.getElementById('next').onclick = () => go(cur + 1);
+document.getElementById('prev').onclick = () => go(cur - 1);
+addEventListener('keydown', e => { if (e.key === 'ArrowLeft') go(cur + 1); if (e.key === 'ArrowRight') go(cur - 1); });
+
+// ডানে-বামে সোয়াইপ
+let sx = null, sy = 0;
+book.addEventListener('pointerdown', e => { sx = e.clientX; sy = e.clientY; startMusic(); });
+addEventListener('pointerup', e => {
+  if (sx === null) return;
+  const dx = e.clientX - sx, dy = e.clientY - sy; sx = null;
+  if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) go(dx < 0 ? cur + 1 : cur - 1);
+});
+
+// পদ্মফুলে ট্যাপ
+const lotus = document.getElementById('lotus');
+lotus.addEventListener('click', () => {
+  lotus.classList.add('open');
+  document.getElementById('reveal').classList.add('show');
+  document.getElementById('lotusHint').style.display = 'none';
+  startMusic();
+});
+
+// ঝরা ফুলের পাপড়ি
+setInterval(() => {
+  const s = document.createElement('div');
+  s.className = 'petal'; s.textContent = '❀';
+  s.style.left = Math.random() * 100 + 'vw';
+  s.style.fontSize = 10 + Math.random() * 14 + 'px';
+  s.style.animationDuration = 7 + Math.random() * 6 + 's';
+  document.body.appendChild(s); setTimeout(() => s.remove(), 14000);
+}, 1400);
+
+/* ============ ব্যাকগ্রাউন্ড মিউজিক (কোডে তৈরি নরম সুর) ============ */
+let ctx, master, started = false, muted = false, nextBar = 0, barNo = 0;
+const hz = m => 440 * Math.pow(2, (m - 69) / 12);
+const chords = [[50,57,62,66],[47,54,59,62],[43,50,55,59],[45,52,57,61]];
+const arps = [[0,1,2,3,2,1,2,3],[3,2,1,2,3,2,1,0]];
+function tone(f, t, dur, type, vol){
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = type; o.frequency.value = f;
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(vol, t + Math.min(0.08, dur / 3));
+  g.gain.exponentialRampToValueAtTime(0.0005, t + dur);
+  o.connect(g).connect(master); o.start(t); o.stop(t + dur + 0.05);
+}
+function scheduleBar(t){
+  const beat = 0.8, c = chords[barNo % 4], pat = arps[Math.floor(barNo / 4) % 2];
+  c.slice(0, 3).forEach(m => tone(hz(m - 12), t, beat * 4, 'sine', 0.07));
+  pat.forEach((idx, k) => tone(hz(c[idx] + 12), t + k * beat / 2, beat * 1.6, 'triangle', 0.09));
+  if (barNo % 2 === 0) tone(hz(c[3] + 24), t + beat * 2, beat * 2, 'sine', 0.05);
+  barNo++;
+}
+function startMusic(){
+  if (started) { if (ctx.state === 'suspended' && !muted) ctx.resume(); return; }
+  started = true;
+  ctx = new (window.AudioContext || window.webkitAudioContext)();
+  master = ctx.createGain(); master.gain.value = 0.5;
+  const dly = ctx.createDelay(); dly.delayTime.value = 0.38;
+  const fb = ctx.createGain(); fb.gain.value = 0.38;
+  dly.connect(fb).connect(dly);
+  master.connect(ctx.destination); master.connect(dly); dly.connect(ctx.destination);
+  nextBar = ctx.currentTime + 0.1;
+  setInterval(() => { while (nextBar < ctx.currentTime + 2) { scheduleBar(nextBar); nextBar += 3.2; } }, 500);
+  document.getElementById('musicHint').style.display = 'none';
+}
+document.getElementById('mute').onclick = e => {
+  e.stopPropagation();
+  if (!started) { startMusic(); return; }
+  muted = !muted;
+  muted ? ctx.suspend() : ctx.resume();
+  e.target.textContent = muted ? '🔇' : '🔊';
+};
+go(0);
+</script>
+</body>
+</html>
